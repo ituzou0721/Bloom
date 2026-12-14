@@ -1,6 +1,7 @@
 
 import Phaser from "phaser";
 import WorldScene from "./game/scenes/WorldScene";
+import TitleScene from "./game/scenes/TitleScene";
 
 const config: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -20,7 +21,10 @@ const config: Phaser.Types.Core.GameConfig = {
     autoCenter: Phaser.Scale.CENTER_BOTH
   },
 
-  scene: [WorldScene]
+  scene: [
+    TitleScene,
+    WorldScene
+    ]
 };
 
 new Phaser.Game(config);
