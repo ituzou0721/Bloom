@@ -16,6 +16,7 @@ export default class WorldScene extends Phaser.Scene {
 
   // 敵のステータス
   enemyVelocity = 1;
+  attackCooldown: number = 0;
 
   constructor() {
     super("WorldScene");
@@ -56,10 +57,12 @@ export default class WorldScene extends Phaser.Scene {
     }
 
     // 敵の処理
-    this.enemyAction();
+    this.enemyAction(this.Phaser.delta);
   }
 
-  enemyAction() {
+  enemyAction(delta: number) {
+    if (attackCooldown > 0) attackCooldown -= delta;
+
     const direction = new Phaser.Math.Vector2(
       this.player.x - this.enemy.x,
       this.player.y - this.enemy.y
@@ -72,8 +75,9 @@ export default class WorldScene extends Phaser.Scene {
 
       this.enemy.x += direction.x * this.enemyVelocity;
       this.enemy.y += direction.y * this.enemyVelocity;
-    } else {
+    } else if (attackCooldown <= 0) {
       this.hp -= 5;
+      this.attackCooldown = 1000;
     }
   }
 }
