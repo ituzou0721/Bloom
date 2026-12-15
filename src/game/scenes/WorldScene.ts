@@ -12,6 +12,7 @@ export default class WorldScene extends Phaser.Scene {
   // プレイヤーのステータス
   velocity = 5;
   hp = 100;
+  maxHp =100;
 
   // 敵のステータス
   enemyVelocity = 1;
@@ -54,10 +55,11 @@ export default class WorldScene extends Phaser.Scene {
       this.player.y += this.velocity;
     }
 
-    this.enemyMovement();
+    // 敵の処理
+    this.enemyAction();
   }
 
-  enemyMovement() {
+  enemyAction() {
     const direction = new Phaser.Math.Vector2(
       this.player.x - this.enemy.x,
       this.player.y - this.enemy.y
@@ -70,6 +72,8 @@ export default class WorldScene extends Phaser.Scene {
 
       this.enemy.x += direction.x * this.enemyVelocity;
       this.enemy.y += direction.y * this.enemyVelocity;
+    } else {
+      this.hp -= 5;
     }
   }
 }
