@@ -42,7 +42,7 @@ export default class WorldScene extends Phaser.Scene {
     }
   }
 
-  update() {
+  update(time, delta) {
     if (this.keys?.left?.isDown) {
       this.player.x -= this.velocity;
     }
@@ -57,7 +57,7 @@ export default class WorldScene extends Phaser.Scene {
     }
 
     // 敵の処理
-    this.enemyAction(this.Phaser.delta);
+    this.enemyAction(delta);
   }
 
   enemyAction(delta: number) {
