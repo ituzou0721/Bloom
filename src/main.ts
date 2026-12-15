@@ -22,8 +22,8 @@ const config: Phaser.Types.Core.GameConfig = {
   },
 
   scene: [
-    TitleScene,
-    WorldScene
+    WorldScene,
+    TitleScene
     ]
 };
 

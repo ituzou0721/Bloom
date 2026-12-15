@@ -2,6 +2,20 @@
 import Phaser from "phaser";
 
 export default class WorldScene extends Phaser.Scene {
+  // オブジェクト
+  player: any;
+  enemy: any;
+
+  // キー入力
+  keys: any;
+
+  // プレイヤーのステータス
+  velocity = 5;
+  hp = 100;
+
+  // 敵のステータス
+  enemyVelocity = 1;
+
   constructor() {
     super("WorldScene");
   }
@@ -10,35 +24,52 @@ export default class WorldScene extends Phaser.Scene {
     const centerX = this.scale.width / 2;
     const centerY = this.scale.height / 2;
 
-    this.add.rectangle(
-      centerX,
-      centerY,
-      960,
-      540,
-      0x263c32
+    // プレイヤー生成
+    this.player = this.add.circle(centerX, centerY, 20, 0x66865f);
+
+    // 敵生成
+    this.enemy = this.add.circle(centerX + 100, centerY + 100, 20, 0x865f5f);
+
+    if (this.input.keyboard) {
+      this.keys = this.input.keyboard.addKeys({
+        up: "W",
+        down: "S",
+        left: "A",
+        right: "D",
+      });
+    }
+  }
+
+  update() {
+    if (this.keys?.left?.isDown) {
+      this.player.x -= this.velocity;
+    }
+    if (this.keys?.right?.isDown) {
+      this.player.x += this.velocity;
+    }
+    if (this.keys?.up?.isDown) {
+      this.player.y -= this.velocity;
+    }
+    if (this.keys?.down?.isDown) {
+      this.player.y += this.velocity;
+    }
+
+    this.enemyMovement();
+  }
+
+  enemyMovement() {
+    const direction = new Phaser.Math.Vector2(
+      this.player.x - this.enemy.x,
+      this.player.y - this.enemy.y
     );
 
-    this.add.text(centerX, 150, "BLOOM", {
-      fontSize: "64px",
-      color: "#d8f0c8",
-      fontStyle: "bold"
-    }).setOrigin(0.5);
+    const distance = direction.length();
 
-    this.add.circle(
-      centerX,
-      centerY + 40,
-      20,
-      0x9bcf91
-    );
+    if (distance > 40) {
+      direction.normalize();
 
-    this.add.text(
-      centerX,
-      390,
-      "The world is waiting to bloom.",
-      {
-        fontSize: "20px",
-        color: "#ffffff"
-      }
-    ).setOrigin(0.5);
+      this.enemy.x += direction.x * this.enemyVelocity;
+      this.enemy.y += direction.y * this.enemyVelocity;
+    }
   }
 }
