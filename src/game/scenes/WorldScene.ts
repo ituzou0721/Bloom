@@ -12,11 +12,15 @@ export default class WorldScene extends Phaser.Scene {
   // プレイヤーのステータス
   velocity = 5;
   hp = 100;
-  maxHp =100;
 
   // 敵のステータス
   enemyVelocity = 1;
-  attackCooldown: number = 0;
+  enemyHP = 100;
+  attackCooldown = 500; // ミリ秒
+  lastAttackTime = 0;
+  attackRange = 60;
+
+  attackGraphics: Phaser.GameObjects.Graphics | undefined;
 
   constructor() {
     super("WorldScene");
@@ -32,17 +36,20 @@ export default class WorldScene extends Phaser.Scene {
     // 敵生成
     this.enemy = this.add.circle(centerX + 100, centerY + 100, 20, 0x865f5f);
 
+    this.attackGraphics = this.add.graphics();
+
     if (this.input.keyboard) {
       this.keys = this.input.keyboard.addKeys({
         up: "W",
         down: "S",
         left: "A",
         right: "D",
+        space: "SPACE",
       });
     }
   }
 
-  update(time, delta) {
+  update() {
     if (this.keys?.left?.isDown) {
       this.player.x -= this.velocity;
     }
@@ -56,13 +63,49 @@ export default class WorldScene extends Phaser.Scene {
       this.player.y += this.velocity;
     }
 
-    // 敵の処理
-    this.enemyAction(delta);
+    if (Phaser.Input.Keyboard.JustDown(this.keys?.space)) {
+      this.attack();
+    }
+
+    if (this.enemyHP > 0 && this.hp > 0) {
+        const dist = Phaser.Math.Distance.Between(
+        this.player.x,
+        this.player.y,
+        this.enemy.x,
+        this.enemy.y
+      );
+      if (dist < this.attackRange) {
+        const now = this.time.now;
+        if (now - this.lastAttackTime >= this.attackCooldown) {
+          this.lastAttackTime = now;
+          this.hp -= 10;
+          console.log("Player HP:", this.hp);
+        }
+      }
+    }
+
+    if (this.enemyHP <= 0) {
+      this.enemy.destroy();
+    }
+    if (this.hp <= 0) {
+      this.player.destroy();
+    }
+
+    this.enemyMovement();
+
+    this.attackGraphics?.clear();
+    this.attackGraphics?.fillStyle(0xff0000, 0.5);
+    this.attackGraphics?.fillRect(
+      this.player.x + (this.player.flipX ? -40 : 40) - 30,
+      this.player.y - 20,
+      60,
+      40
+    );
+
+    this.attackGraphics?.fillCircle(this.enemy.x, this.enemy.y, this.attackRange);
   }
 
-  enemyAction(delta: number) {
-    if (attackCooldown > 0) attackCooldown -= delta;
-
+  enemyMovement() {
     const direction = new Phaser.Math.Vector2(
       this.player.x - this.enemy.x,
       this.player.y - this.enemy.y
@@ -75,9 +118,31 @@ export default class WorldScene extends Phaser.Scene {
 
       this.enemy.x += direction.x * this.enemyVelocity;
       this.enemy.y += direction.y * this.enemyVelocity;
-    } else if (attackCooldown <= 0) {
-      this.hp -= 5;
-      this.attackCooldown = 1000;
+    }
+  }
+
+  attack() {
+    if (this.hp <= 0 || this.enemyHP <= 0) {
+      return;
+    }
+    const attackWidth = 60;
+    const attackHeight = 40;
+
+    const direction = this.player.flipX ? -1 : 1;
+
+    const attackX = this.player.x + direction * 40;
+    const attackY = this.player.y;
+
+    const attackArea = new Phaser.Geom.Rectangle(
+      attackX - attackWidth / 2,
+      attackY - attackHeight / 2,
+      attackWidth,
+      attackHeight
+    );
+
+    if (Phaser.Geom.Rectangle.Overlaps(attackArea, this.enemy.getBounds())) {
+      this.enemyHP -= 10;
+      console.log("Enemy HP:", this.enemyHP);
     }
   }
 }
