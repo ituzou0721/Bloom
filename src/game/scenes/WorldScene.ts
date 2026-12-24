@@ -81,9 +81,8 @@ export default class WorldScene extends Phaser.Scene {
 
   // 矩形範囲のエンティティを取得
   getEntitiesInRectangle(x: number, y: number, width: number, height: number): Entity[] {
-    const rect = new Phaser.Geom.Rectangle(x, y, width, height);
     return this.entities.filter(entity => {
-      return Phaser.Geom.Rectangle.Overlaps(rect, entity.sprite.getBounds());
+      return (entity.x >= x && entity.x <= x + width && entity.y >= y && entity.y <= y + height);
     });
   }
 
@@ -98,11 +97,28 @@ export default class WorldScene extends Phaser.Scene {
         0.5
       );
 
-      this.attackGraphics.fillCircle(
-        this.player.sprite.x,
-        this.player.sprite.y,
-        this.player.attackRange
-      );
+      switch(this.player.direction) {
+        case 0:
+          this.attackGraphics.fillRect(this.player.sprite.x + 10,
+                        this.player.sprite.y - this.player.attackRange.y / 2,
+                        this.player.attackRange.x, this.player.attackRange.y);
+          break;
+        case 1:
+          this.attackGraphics.fillRect(this.player.sprite.x - this.player.attackRange.y / 2,
+                        this.player.sprite.y - this.player.attackRange.x - 10,
+                        this.player.attackRange.y, this.player.attackRange.x);
+          break;
+        case 2:
+          this.attackGraphics.fillRect(this.player.sprite.x - (this.player.attackRange.x + 10),
+                        this.player.sprite.y - this.player.attackRange.y / 2,
+                        this.player.attackRange.x, this.player.attackRange.y);
+          break;
+        case 3:
+          this.attackGraphics.fillRect(this.player.sprite.x - this.player.attackRange.y / 2,
+                        this.player.sprite.y + 10,
+                        this.player.attackRange.y, this.player.attackRange.x);
+          break;
+      }
     }
 
     // 敵の攻撃範囲

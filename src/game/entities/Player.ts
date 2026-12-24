@@ -7,7 +7,9 @@ export default class Player extends Entity {
 
     worldScene: WorldScene;
 
-    attackRange = 70;
+    attackRange = new Phaser.Math.Vector2(80, 100);
+
+    direction = 3;
 
     constructor(scene: Phaser.Scene, x: number, y: number) {
         // プレイヤー生成
@@ -35,8 +37,26 @@ export default class Player extends Entity {
 
         // 攻撃処理
         if (this.isAttackPressed()) {
-            const entities = this.worldScene.getEntitiesInCircle(this.x, this.y, this.attackRange);
-            entities.forEach(entity => {
+            let entities = null;
+            switch (this.direction) {
+                case 0:
+                    entities = this.worldScene.getEntitiesInRectangle(this.sprite.x + 10,
+                        this.sprite.y - this.attackRange.y / 2, this.attackRange.x, this.attackRange.x);
+                    break;
+                case 1:
+                    entities = this.worldScene.getEntitiesInRectangle(this.sprite.x - this.attackRange.y / 2,
+                        this.sprite.y -  - this.attackRange.x - 10, this.attackRange.y, this.attackRange.x);
+                    break;
+                case 2:
+                    entities = this.worldScene.getEntitiesInRectangle(this.sprite.x - (this.attackRange.x + 10),
+                        this.sprite.y - this.attackRange.y / 2, this.attackRange.x, this.attackRange.x);
+                    break;
+                case 3:
+                    entities = this.worldScene.getEntitiesInRectangle(this.sprite.x - this.attackRange.y / 2,
+                        this.sprite.y + 10, this.attackRange.y, this.attackRange.x);
+                    break;
+            }
+            entities?.forEach(entity => {
                 console.log(`Attacked ${entity.tag}`);
                 if (entity.tag === "enemy") {
                     entity.takeDamage(20, this);
@@ -48,22 +68,25 @@ export default class Player extends Entity {
     // プレイヤーの移動
     playerMove() {
         if (!this.isAlive) return;
-        if (!this.isAlive) return;
 
         if (this.keys?.left?.isDown) {
             this.sprite.x -= this.velocity;
+            this.direction = 2;
         }
 
         if (this.keys?.right?.isDown) {
             this.sprite.x += this.velocity;
+            this.direction = 0;
         }
 
         if (this.keys?.up?.isDown) {
             this.sprite.y -= this.velocity;
+            this.direction = 1;
         }
 
         if (this.keys?.down?.isDown) {
             this.sprite.y += this.velocity;
+            this.direction = 3;
         }
     }
 
