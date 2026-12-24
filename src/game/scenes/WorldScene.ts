@@ -1,26 +1,20 @@
 
 import Phaser from "phaser";
 
+import Player from "../entities/Player";
+import Enemy from "../entities/Enemy";
+import Entity from "../entities/Entity";
+
 export default class WorldScene extends Phaser.Scene {
   // オブジェクト
-  player: any;
-  enemy: any;
+  player!: Player;
+  enemy!: Enemy;
 
-  // キー入力
-  keys: any;
+  //エンティティのリスト
+  entities: Entity[] = [];
 
-  // プレイヤーのステータス
-  velocity = 5;
-  hp = 100;
-
-  // 敵のステータス
-  enemyVelocity = 1;
-  enemyHP = 100;
-  attackCooldown = 500; // ミリ秒
-  lastAttackTime = 0;
-  attackRange = 60;
-
-  attackGraphics: Phaser.GameObjects.Graphics | undefined;
+  // 攻撃範囲の描画
+  attackGraphics!: Phaser.GameObjects.Graphics;
 
   constructor() {
     super("WorldScene");
@@ -31,118 +25,123 @@ export default class WorldScene extends Phaser.Scene {
     const centerY = this.scale.height / 2;
 
     // プレイヤー生成
-    this.player = this.add.circle(centerX, centerY, 20, 0x66865f);
+    this.player = new Player(
+      this,
+      centerX,
+      centerY
+    );
 
     // 敵生成
-    this.enemy = this.add.circle(centerX + 100, centerY + 100, 20, 0x865f5f);
+    this.enemy = new Enemy(
+      this,
+      centerX + 100,
+      centerY + 100
+    );
 
+    // 敵とプレイヤーをリストに追加
+    this.entities.push(this.player);
+    this.entities.push(this.enemy);
+
+    // Graphics生成
     this.attackGraphics = this.add.graphics();
-
-    if (this.input.keyboard) {
-      this.keys = this.input.keyboard.addKeys({
-        up: "W",
-        down: "S",
-        left: "A",
-        right: "D",
-        space: "SPACE",
-      });
-    }
   }
 
   update() {
-    if (this.keys?.left?.isDown) {
-      this.player.x -= this.velocity;
-    }
-    if (this.keys?.right?.isDown) {
-      this.player.x += this.velocity;
-    }
-    if (this.keys?.up?.isDown) {
-      this.player.y -= this.velocity;
-    }
-    if (this.keys?.down?.isDown) {
-      this.player.y += this.velocity;
-    }
+    // プレイヤー更新
+    this.player.update();
 
-    if (Phaser.Input.Keyboard.JustDown(this.keys?.space)) {
+    // プレイヤー攻撃
+    if (this.player.isAttackPressed()) {
       this.attack();
     }
 
-    if (this.enemyHP > 0 && this.hp > 0) {
-        const dist = Phaser.Math.Distance.Between(
-        this.player.x,
-        this.player.y,
-        this.enemy.x,
-        this.enemy.y
-      );
-      if (dist < this.attackRange) {
-        const now = this.time.now;
-        if (now - this.lastAttackTime >= this.attackCooldown) {
-          this.lastAttackTime = now;
-          this.hp -= 10;
-          console.log("Player HP:", this.hp);
-        }
-      }
+    // 敵の更新
+    this.enemy.update();
+
+    // 死亡処理
+    if (!this.enemy.isAlive) {
+      this.enemy.sprite.destroy();
     }
 
-    if (this.enemyHP <= 0) {
-      this.enemy.destroy();
-    }
-    if (this.hp <= 0) {
-      this.player.destroy();
+    if (!this.player.isAlive) {
+      this.player.sprite.destroy();
     }
 
-    this.enemyMovement();
-
-    this.attackGraphics?.clear();
-    this.attackGraphics?.fillStyle(0xff0000, 0.5);
-    this.attackGraphics?.fillRect(
-      this.player.x + (this.player.flipX ? -40 : 40) - 30,
-      this.player.y - 20,
-      60,
-      40
-    );
-
-    this.attackGraphics?.fillCircle(this.enemy.x, this.enemy.y, this.attackRange);
+    // 攻撃範囲描画
+    this.drawAttackRanges();
   }
 
-  enemyMovement() {
-    const direction = new Phaser.Math.Vector2(
-      this.player.x - this.enemy.x,
-      this.player.y - this.enemy.y
-    );
-
-    const distance = direction.length();
-
-    if (distance > 40) {
-      direction.normalize();
-
-      this.enemy.x += direction.x * this.enemyVelocity;
-      this.enemy.y += direction.y * this.enemyVelocity;
-    }
-  }
-
+  // プレイヤー攻撃
   attack() {
-    if (this.hp <= 0 || this.enemyHP <= 0) {
+    if (!this.player.isAlive || !this.enemy.isAlive) {
       return;
     }
-    const attackWidth = 60;
-    const attackHeight = 40;
 
-    const direction = this.player.flipX ? -1 : 1;
+    const attackArea = this.player.createAttackArea();
 
-    const attackX = this.player.x + direction * 40;
-    const attackY = this.player.y;
+    if (
+      Phaser.Geom.Rectangle.Overlaps(
+        attackArea,
+        this.enemy.sprite.getBounds()
+      )
+    ) {
+      this.enemy.takeDamage(10);
 
-    const attackArea = new Phaser.Geom.Rectangle(
-      attackX - attackWidth / 2,
-      attackY - attackHeight / 2,
-      attackWidth,
-      attackHeight
-    );
+      console.log("Enemy HP:", this.enemy.hp);
+    }
+  }
 
-    if (Phaser.Geom.Rectangle.Overlaps(attackArea, this.enemy.getBounds())) {
-      this.enemyHP -= 10;
-      console.log("Enemy HP:", this.enemyHP);
+  // 円形範囲のエンティティを取得
+  getEntitiesInCircle(centerX: number, centerY: number, radius: number): Entity[] {
+    return this.entities.filter(entity => {
+      const distance = Phaser.Math.Distance.Between(
+        centerX,
+        centerY,
+        entity.sprite.x,
+        entity.sprite.y
+      );
+      return distance <= radius;
+    });
+  }
+
+  // 矩形範囲のエンティティを取得
+  getEntitiesInRectangle(x: number, y: number, width: number, height: number): Entity[] {
+    const rect = new Phaser.Geom.Rectangle(x, y, width, height);
+    return this.entities.filter(entity => {
+      return Phaser.Geom.Rectangle.Overlaps(rect, entity.sprite.getBounds());
+    });
+  }
+
+  // 攻撃範囲の描画
+  drawAttackRanges() {
+    this.attackGraphics.clear();
+
+    // プレイヤーの攻撃範囲
+    if (this.player.isAlive) {
+      this.attackGraphics.fillStyle(
+        0xff0000,
+        0.5
+      );
+
+      this.attackGraphics.fillCircle(
+        this.player.sprite.x,
+        this.player.sprite.y,
+        this.player.attackRange
+      );
+    }
+
+    // 敵の攻撃範囲
+    if (this.enemy.isAlive) {
+      this.attackGraphics.fillStyle(
+        0xff0000,
+        0.5
+      );
+
+      this.attackGraphics.fillCircle(
+        this.enemy.sprite.x,
+        this.enemy.sprite.y,
+        this.enemy.attackRange
+      );
     }
   }
 }
