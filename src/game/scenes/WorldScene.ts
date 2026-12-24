@@ -13,6 +13,9 @@ export default class WorldScene extends Phaser.Scene {
   //エンティティのリスト
   entities: Entity[] = [];
 
+  // HPバー
+  hpBar!: Phaser.GameObjects.Rectangle;
+
   // 攻撃範囲の描画
   attackGraphics!: Phaser.GameObjects.Graphics;
 
@@ -42,6 +45,10 @@ export default class WorldScene extends Phaser.Scene {
     this.entities.push(this.player);
     this.entities.push(this.enemy);
 
+    // プレイヤーのHPバーを表示
+    this.add.rectangle(205, 25, 400, 40, 0x404040);
+    this.hpBar = this.add.rectangle(205, 25, 400, 40, 0xd93a49);
+
     // Graphics生成
     this.attackGraphics = this.add.graphics();
   }
@@ -61,6 +68,8 @@ export default class WorldScene extends Phaser.Scene {
     if (!this.player.isAlive) {
       this.player.sprite.destroy();
     }
+
+    this.hpBar.width = (this.player.hp / this.player.maxHp) * 400
 
     // 攻撃範囲描画
     this.drawAttackRanges();

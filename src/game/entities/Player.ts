@@ -45,7 +45,7 @@ export default class Player extends Entity {
                     break;
                 case 1:
                     entities = this.worldScene.getEntitiesInRectangle(this.sprite.x - this.attackRange.y / 2,
-                        this.sprite.y -  - this.attackRange.x - 10, this.attackRange.y, this.attackRange.x);
+                        this.sprite.y - this.attackRange.x - 10, this.attackRange.y, this.attackRange.x);
                     break;
                 case 2:
                     entities = this.worldScene.getEntitiesInRectangle(this.sprite.x - (this.attackRange.x + 10),
