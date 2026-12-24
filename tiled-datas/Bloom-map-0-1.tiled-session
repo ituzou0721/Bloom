@@ -1,23 +1,26 @@
 {
     "activeFile": "",
     "expandedProjectPaths": [
+        "."
     ],
     "fileStates": {
         "stone-1-tile.tsx": {
             "scaleInDock": 1,
-            "scaleInEditor": 1
+            "scaleInEditor": 32
         }
     },
-    "last.imagePath": "C:/Users/ituzo/Documents/Bloom/tiled-datas",
+    "last.externalTilesetPath": "C:/Users/ituzo/Documents/Bloom/src/assets",
+    "last.imagePath": "C:/Users/ituzo/Documents/Bloom/src/assets",
     "openFiles": [
     ],
     "project": "Bloom-map-0-1.tiled-project",
     "recentFiles": [
         "stone-1-tile.tsx"
     ],
+    "tileset.lastUsedFilter": "すべてのファイル (*)",
     "tileset.lastUsedFormat": "tsx",
     "tileset.tileSize": {
-        "height": 160,
-        "width": 160
+        "height": 16,
+        "width": 16
     }
 }
