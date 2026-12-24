@@ -7,7 +7,7 @@ export default class Player extends Entity {
 
     worldScene: WorldScene;
 
-    attackRange = 50;
+    attackRange = 70;
 
     constructor(scene: Phaser.Scene, x: number, y: number) {
         // プレイヤー生成
@@ -29,13 +29,17 @@ export default class Player extends Entity {
     }
 
     update() {
+        super.update();
+
         this.playerMove();
 
+        // 攻撃処理
         if (this.isAttackPressed()) {
             const entities = this.worldScene.getEntitiesInCircle(this.x, this.y, this.attackRange);
             entities.forEach(entity => {
+                console.log(`Attacked ${entity.tag}`);
                 if (entity.tag === "enemy") {
-                    entity.takeDamage(20);
+                    entity.takeDamage(20, this);
                 }
             });
         }
@@ -68,24 +72,12 @@ export default class Player extends Entity {
         return Phaser.Input.Keyboard.JustDown(this.keys?.space);
     }
 
-    // 攻撃範囲を取得
-    createAttackArea(): Phaser.Geom.Rectangle {
-        const attackWidth = 60;
-        const attackHeight = 40;
 
-        const attackX = this.sprite.x + 40;
-
-        return new Phaser.Geom.Rectangle(
-            attackX - attackWidth / 2,
-            this.sprite.y - attackHeight / 2,
-            attackWidth,
-            attackHeight,
-        );
-    }
-
-    // ダメージ処理
-    takeDamage(amount: number) {
-        this.hp = Math.max(0, this.hp - amount);
+    onDamaged(source?: Entity) {
+        console.log("Player HP:", this.hp);
+        if (source) {
+            this.knockback(source, 7);
+        }
     }
 
     // 生存判定

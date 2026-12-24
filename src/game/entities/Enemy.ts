@@ -9,7 +9,7 @@ export default class Enemy extends Entity {
     velocity = 1;
     hp = 100;
 
-    attackRange = 45;
+    attackRange = 50;
     attackCooldown = 500;
     private lastAttackTime = 0;
 
@@ -28,12 +28,14 @@ export default class Enemy extends Entity {
 
     // 敵の更新
     update() {
+        super.update();
+
         const target = this.worldScene.player;
 
         this.move(target);
 
         if (this.canAttack(target, Date.now())) {
-            target.takeDamage(10);
+            target.takeDamage(10, this);
             this.lastAttackTime = Date.now();
         }
     }
@@ -57,32 +59,28 @@ export default class Enemy extends Entity {
         }
     }
 
-    // 攻撃範囲を作成
-    createAttackArea(): Phaser.Geom.Circle {
-        return new Phaser.Geom.Circle(
-            this.sprite.x,
-            this.sprite.y,
-            this.attackRange
-        );
-    }
-
     canAttack(target: Entity, now: number): boolean {
         if (!this.isAlive || !target.isAlive) return false;
 
-        // 攻撃範囲内にターゲットがいるか判定
-        const positionCheck = Phaser.Geom.Intersects.CircleToRectangle(
-            this.createAttackArea(),
-            target.sprite.getBounds()
-        );
+        let positionCheck = false;
+
+        // プレイヤーが攻撃範囲にいるか判定
+        const entities = this.worldScene.getEntitiesInCircle(this.sprite.x, this.sprite.y, this.attackRange);
+        entities.forEach(entity => {
+            if (entity.tag === "player") positionCheck = true;
+        })
+
         // 攻撃クールダウン判定
         const coolDownCheck = now - this.lastAttackTime >= this.attackCooldown;
 
         return positionCheck && coolDownCheck;
     }
 
-    // ダメージ処理
-    takeDamage(amount: number) {
-        this.hp = Math.max(0, this.hp - amount);
+    onDamaged(source?: Entity) {
+        console.log("Enemy HP:", this.hp);
+        if (source) {
+            this.knockback(source, 7);
+        }
     }
 
     // 生存判定

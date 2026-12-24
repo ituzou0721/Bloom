@@ -50,11 +50,6 @@ export default class WorldScene extends Phaser.Scene {
     // プレイヤー更新
     this.player.update();
 
-    // プレイヤー攻撃
-    if (this.player.isAttackPressed()) {
-      this.attack();
-    }
-
     // 敵の更新
     this.enemy.update();
 
@@ -69,26 +64,6 @@ export default class WorldScene extends Phaser.Scene {
 
     // 攻撃範囲描画
     this.drawAttackRanges();
-  }
-
-  // プレイヤー攻撃
-  attack() {
-    if (!this.player.isAlive || !this.enemy.isAlive) {
-      return;
-    }
-
-    const attackArea = this.player.createAttackArea();
-
-    if (
-      Phaser.Geom.Rectangle.Overlaps(
-        attackArea,
-        this.enemy.sprite.getBounds()
-      )
-    ) {
-      this.enemy.takeDamage(10);
-
-      console.log("Enemy HP:", this.enemy.hp);
-    }
   }
 
   // 円形範囲のエンティティを取得
