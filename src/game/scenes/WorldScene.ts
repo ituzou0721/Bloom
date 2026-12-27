@@ -5,6 +5,9 @@ import Player from "../entities/Player";
 import Enemy from "../entities/Enemy";
 import Entity from "../entities/Entity";
 
+import mapData from "../../assets/maps/chapter-0-test.json";
+import tilesetImage from "../../assets/maps/chapter-0-tile.png";
+
 export default class WorldScene extends Phaser.Scene {
   // オブジェクト
   player!: Player;
@@ -23,9 +26,50 @@ export default class WorldScene extends Phaser.Scene {
     super("WorldScene");
   }
 
+  preload() {
+    // Tiledのマップデータを読み込む
+    this.load.tilemapTiledJSON("firstMap", mapData);
+
+    // タイルセット画像を読み込む
+    this.load.image("tiles", tilesetImage);
+
+    this.load.on("loaderror", (file: any) => {
+      console.error("読み込み失敗", file.key, file.src);
+    })
+  }
+
   create() {
     const centerX = this.scale.width / 2;
     const centerY = this.scale.height / 2;
+
+    // マップデータを生成
+    const map = this.make.tilemap({
+      key:"firstMap"
+    });
+
+    // Tiledで設定したタイルセットを登録
+    const tileset = map.addTilesetImage(
+      "chapter-0-tile", "tiles"
+    );
+
+    if (!tileset) {
+      throw new Error("タイルセット 'Tileset' を読み込めませんでした");
+    }
+
+    // タイルレイヤーを作成
+    const groundLayer = map.createLayer(
+      "Ground",
+      tileset
+    );
+    const wallLayer = map.createLayer(
+      "Wall",
+      tileset
+    );
+    const optionLayer = map.createLayer(
+      "Option",
+      tileset
+    );
+
 
     // プレイヤー生成
     this.player = new Player(

@@ -9,21 +9,26 @@
             "scaleInEditor": 3
         },
         "chapter-0.tmx": {
-            "scale": 3,
-            "selectedLayer": 3,
+            "scale": 1,
+            "selectedLayer": 4,
             "viewCenter": {
-                "x": 1206.1666666666665,
-                "y": -60.16666666666666
+                "x": 443.5,
+                "y": 202.5
             }
+        },
+        "chapter-0.tmx#chapter-0-tile": {
+            "scaleInDock": 1
         },
         "stone-1-tile.tsx": {
             "scaleInDock": 1,
             "scaleInEditor": 32
         }
     },
+    "last.exportedFilePath": "C:/Users/ituzo/Documents/Bloom/src/assets/maps",
     "last.imagePath": "C:/Users/ituzo/Documents/Bloom/src/assets",
     "map.fixedSize": false,
     "map.height": 32,
+    "map.lastUsedExportFilter": "すべてのファイル (*)",
     "map.lastUsedFormat": "tmx",
     "map.tileHeight": 16,
     "map.tileWidth": 16,
@@ -33,6 +38,7 @@
         "chapter-0-tile.tsx"
     ],
     "project": "Bloom-map-0-1.tiled-project",
+    "property.type": "bool",
     "recentFiles": [
         "chapter-0-tile.tsx",
         "chapter-0.tmx",
