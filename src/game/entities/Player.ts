@@ -7,13 +7,13 @@ export default class Player extends Entity {
 
     worldScene: WorldScene;
 
-    attackRange = new Phaser.Math.Vector2(80, 100);
+    attackRange = new Phaser.Math.Vector2(20, 25);
 
     direction = 3;
 
     constructor(scene: Phaser.Scene, x: number, y: number) {
         // プレイヤー生成
-        super(scene, x, y, 100, 5, "player");
+        super(scene, x, y, 100, 1.25, "player");
 
         // キー入力
         if (scene.input.keyboard) {
@@ -40,20 +40,20 @@ export default class Player extends Entity {
             let entities = null;
             switch (this.direction) {
                 case 0:
-                    entities = this.worldScene.getEntitiesInRectangle(this.sprite.x + 10,
+                    entities = this.worldScene.getEntitiesInRectangle(this.sprite.x + 2.5,
                         this.sprite.y - this.attackRange.y / 2, this.attackRange.x, this.attackRange.x);
                     break;
                 case 1:
                     entities = this.worldScene.getEntitiesInRectangle(this.sprite.x - this.attackRange.y / 2,
-                        this.sprite.y - this.attackRange.x - 10, this.attackRange.y, this.attackRange.x);
+                        this.sprite.y - this.attackRange.x - 2.5, this.attackRange.y, this.attackRange.x);
                     break;
                 case 2:
-                    entities = this.worldScene.getEntitiesInRectangle(this.sprite.x - (this.attackRange.x + 10),
+                    entities = this.worldScene.getEntitiesInRectangle(this.sprite.x - (this.attackRange.x + 2.5),
                         this.sprite.y - this.attackRange.y / 2, this.attackRange.x, this.attackRange.x);
                     break;
                 case 3:
                     entities = this.worldScene.getEntitiesInRectangle(this.sprite.x - this.attackRange.y / 2,
-                        this.sprite.y + 10, this.attackRange.y, this.attackRange.x);
+                        this.sprite.y + 2.5, this.attackRange.y, this.attackRange.x);
                     break;
             }
             entities?.forEach(entity => {
@@ -68,6 +68,7 @@ export default class Player extends Entity {
     // プレイヤーの移動
     playerMove() {
         if (!this.isAlive) return;
+        if (this.isKb) return;
 
         if (this.keys?.left?.isDown) {
             this.sprite.x -= this.velocity;

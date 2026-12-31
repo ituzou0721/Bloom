@@ -10,10 +10,10 @@
         },
         "chapter-0.tmx": {
             "scale": 1,
-            "selectedLayer": 4,
+            "selectedLayer": 1,
             "viewCenter": {
-                "x": 443.5,
-                "y": 202.5
+                "x": 163.5,
+                "y": 210.5
             }
         },
         "chapter-0.tmx#chapter-0-tile": {

@@ -6,10 +6,10 @@ import WorldScene from "../scenes/WorldScene.ts";
 
 export default class Enemy extends Entity {
 
-    velocity = 1;
+    velocity = 0.25;
     hp = 100;
 
-    attackRange = 50;
+    attackRange = 12.5;
     attackCooldown = 500;
     private lastAttackTime = 0;
 
@@ -21,7 +21,7 @@ export default class Enemy extends Entity {
         y: number
     ) {
         // 敵生成
-        super(scene, x, y, 100, 1, "enemy");
+        super(scene, x, y, 100, 0.25, "enemy");
 
         this.worldScene = scene.scene.get("WorldScene") as WorldScene;
     }
@@ -43,6 +43,7 @@ export default class Enemy extends Entity {
     // プレイヤーを追跡
     move(target: Entity) {
         if (!this.isAlive || !target.isAlive) return;
+        if (this.isKb) return;
 
         const direction = new Phaser.Math.Vector2(
             target.sprite.x - this.sprite.x,
@@ -51,7 +52,7 @@ export default class Enemy extends Entity {
 
         const distance = direction.length();
 
-        if (distance > 40) {
+        if (distance > 10) {
             direction.normalize();
 
             this.sprite.x += direction.x * this.velocity;

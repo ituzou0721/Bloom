@@ -69,7 +69,24 @@ export default class WorldScene extends Phaser.Scene {
       "Option",
       tileset
     );
+    const lineLayer = map.createLayer(
+      "Line",
+      tileset
+    )
 
+    if (!groundLayer || !wallLayer || !optionLayer || !lineLayer) {
+      throw new Error("マップレイヤーを読み込めませんでした");
+    }
+
+    groundLayer.setPosition(392, 166);
+    wallLayer.setPosition(392, 166);
+    optionLayer.setPosition(392, 166);
+    lineLayer.setPosition(392, 166);
+
+    groundLayer.setDepth(0);
+    wallLayer.setDepth(1);
+    optionLayer.setDepth(2);
+    lineLayer.setDepth(3)
 
     // プレイヤー生成
     this.player = new Player(
@@ -78,16 +95,8 @@ export default class WorldScene extends Phaser.Scene {
       centerY
     );
 
-    // 敵生成
-    this.enemy = new Enemy(
-      this,
-      centerX + 100,
-      centerY + 100
-    );
-
     // 敵とプレイヤーをリストに追加
     this.entities.push(this.player);
-    this.entities.push(this.enemy);
 
     // プレイヤーのHPバーを表示
     this.add.rectangle(205, 25, 400, 40, 0x404040);
@@ -95,19 +104,16 @@ export default class WorldScene extends Phaser.Scene {
 
     // Graphics生成
     this.attackGraphics = this.add.graphics();
+
+    // カメラのズーム倍率を設定
+    this.cameras.main.setZoom(2);
+
+    this.cameras.main.roundPixels = true;
   }
 
   update() {
     // プレイヤー更新
     this.player.update();
-
-    // 敵の更新
-    this.enemy.update();
-
-    // 死亡処理
-    if (!this.enemy.isAlive) {
-      this.enemy.sprite.destroy();
-    }
 
     if (!this.player.isAlive) {
       this.player.sprite.destroy();
@@ -152,40 +158,26 @@ export default class WorldScene extends Phaser.Scene {
 
       switch(this.player.direction) {
         case 0:
-          this.attackGraphics.fillRect(this.player.sprite.x + 10,
+          this.attackGraphics.fillRect(this.player.sprite.x + 2.5,
                         this.player.sprite.y - this.player.attackRange.y / 2,
                         this.player.attackRange.x, this.player.attackRange.y);
           break;
         case 1:
           this.attackGraphics.fillRect(this.player.sprite.x - this.player.attackRange.y / 2,
-                        this.player.sprite.y - this.player.attackRange.x - 10,
+                        this.player.sprite.y - this.player.attackRange.x - 2.5,
                         this.player.attackRange.y, this.player.attackRange.x);
           break;
         case 2:
-          this.attackGraphics.fillRect(this.player.sprite.x - (this.player.attackRange.x + 10),
+          this.attackGraphics.fillRect(this.player.sprite.x - (this.player.attackRange.x + 2.5),
                         this.player.sprite.y - this.player.attackRange.y / 2,
                         this.player.attackRange.x, this.player.attackRange.y);
           break;
         case 3:
           this.attackGraphics.fillRect(this.player.sprite.x - this.player.attackRange.y / 2,
-                        this.player.sprite.y + 10,
+                        this.player.sprite.y + 2.5,
                         this.player.attackRange.y, this.player.attackRange.x);
           break;
       }
-    }
-
-    // 敵の攻撃範囲
-    if (this.enemy.isAlive) {
-      this.attackGraphics.fillStyle(
-        0xff0000,
-        0.5
-      );
-
-      this.attackGraphics.fillCircle(
-        this.enemy.sprite.x,
-        this.enemy.sprite.y,
-        this.enemy.attackRange
-      );
     }
   }
 }

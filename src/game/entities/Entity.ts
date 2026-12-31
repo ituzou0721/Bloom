@@ -12,6 +12,7 @@ export default abstract class Entity {
     maxHp: number;
     velocity: number;
     tag: Tag;
+    isKb:boolean;
 
     // ノックバック
     knockbackForce = new Phaser.Math.Vector2(0, 0);
@@ -22,13 +23,14 @@ export default abstract class Entity {
         y: number,
         maxHp: number,
         velocity: number,
-        tag: Tag
+        tag: Tag,
     ) {
-        this.sprite = scene.add.circle(x, y, 20, tag === "player" ? 0x66865f : 0x865f5f);
+        this.sprite = scene.add.circle(x, y, 5, tag === "player" ? 0x66865f : 0x865f5f);
         this.hp = maxHp;
         this.maxHp = maxHp;
         this.velocity = velocity;
         this.tag = tag;
+        this.isKb = false;
     }
 
     // 更新
@@ -36,8 +38,9 @@ export default abstract class Entity {
         this.sprite.x += this.knockbackForce.x;
         this.sprite.y += this.knockbackForce.y;
         this.knockbackForce.scale(0.95); // 減衰
-        if (this.knockbackForce.length() < 0.1) {
+        if (this.knockbackForce.length() < 0.75) {
             this.knockbackForce.set(0, 0);
+            this.isKb = false;
         }
     }
 
@@ -74,8 +77,10 @@ export default abstract class Entity {
             target.sprite.x - this.sprite.x,
             target.sprite.y - this.sprite.y
         ).normalize();
-        this.knockbackForce = direction.scale(-force);
+        this.knockbackForce = direction.scale(-force * 0.25);
         console.log(`${this.tag} knocked back by ${target.tag} with force ${force}`);
+
+        this.isKb = true;
     }
 
     abstract onDamaged(source?: Entity): void;
