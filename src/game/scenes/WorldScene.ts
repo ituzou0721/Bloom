@@ -5,7 +5,7 @@ import Player from "../entities/Player";
 import Enemy from "../entities/Enemy";
 import Entity from "../entities/Entity";
 
-import mapData from "../../assets/maps/chapter-0-test.json";
+import mapData from "../../assets/maps/chapter-0.json";
 import tilesetImage from "../../assets/maps/chapter-0-tile.png";
 
 export default class WorldScene extends Phaser.Scene {
@@ -58,19 +58,23 @@ export default class WorldScene extends Phaser.Scene {
 
     // タイルレイヤーを作成
     const groundLayer = map.createLayer(
-      "Ground",
+      "GroundLayer",
       tileset
     );
     const wallLayer = map.createLayer(
-      "Wall",
+      "WallLayer",
       tileset
     );
     const optionLayer = map.createLayer(
-      "Option",
+      "OptionLayer",
       tileset
     );
     const lineLayer = map.createLayer(
-      "Line",
+      "LineLayer",
+      tileset
+    )
+    const backgroundLayer = map.createLayer(
+      "BackgroundLayer",
       tileset
     )
 
@@ -78,15 +82,16 @@ export default class WorldScene extends Phaser.Scene {
       throw new Error("マップレイヤーを読み込めませんでした");
     }
 
-    groundLayer.setPosition(392, 166);
-    wallLayer.setPosition(392, 166);
-    optionLayer.setPosition(392, 166);
-    lineLayer.setPosition(392, 166);
+    groundLayer.setPosition(240, 8.5*16);
+    wallLayer.setPosition(240, 8.5*16);
+    optionLayer.setPosition(240, 8.5*16);
+    lineLayer.setPosition(240, 8.5*16);
 
-    groundLayer.setDepth(0);
-    wallLayer.setDepth(1);
-    optionLayer.setDepth(2);
-    lineLayer.setDepth(3)
+    backgroundLayer?.setDepth(0);
+    groundLayer.setDepth(1);
+    wallLayer.setDepth(2);
+    optionLayer.setDepth(3);
+    lineLayer.setDepth(4)
 
     // プレイヤー生成
     this.player = new Player(
@@ -94,6 +99,8 @@ export default class WorldScene extends Phaser.Scene {
       centerX,
       centerY
     );
+
+    this.player.sprite.setDepth(4);
 
     // 敵とプレイヤーをリストに追加
     this.entities.push(this.player);
@@ -155,6 +162,8 @@ export default class WorldScene extends Phaser.Scene {
         0xff0000,
         0.5
       );
+
+      this.attackGraphics.setDepth(4);
 
       switch(this.player.direction) {
         case 0:
