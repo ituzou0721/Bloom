@@ -10,10 +10,10 @@
         },
         "chapter-0.tmx": {
             "scale": 1.5,
-            "selectedLayer": 5,
+            "selectedLayer": 1,
             "viewCenter": {
-                "x": 177.66666666666666,
-                "y": 103
+                "x": 128.33333333333331,
+                "y": 117.66666666666666
             }
         },
         "chapter-0.tmx#chapter-0-tile": {
@@ -35,14 +35,13 @@
     "map.width": 32,
     "openFiles": [
         "chapter-0.tmx",
-        "chapter-0-tile.tsx",
-        "chapter-0.tmx"
+        "chapter-0-tile.tsx"
     ],
     "project": "Bloom-map-0-1.tiled-project",
     "property.type": "bool",
     "recentFiles": [
-        "chapter-0.tmx",
         "chapter-0-tile.tsx",
+        "chapter-0.tmx",
         "stone-1-tile.tsx"
     ],
     "tileset.lastUsedFormat": "tsx",
